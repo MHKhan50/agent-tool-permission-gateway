@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-tool-permission-gateway"
+version = "0.1.0"
+description = "A runtime permission gateway for AI-agent tool calls: attenuated capabilities, argument rules, rate limits, human approval with re-check, and a tamper-evident audit log."
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Muzammal Hussain"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+toolgate = "toolgate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

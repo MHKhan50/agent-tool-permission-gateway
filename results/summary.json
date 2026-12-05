@@ -1,0 +1,265 @@
+{
+ "variants": 25,
+ "conformance": {
+  "capabilities": {
+   "cross tool": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other resource": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other operation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "confused deputy": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "delegation escalation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "expired grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "revoked grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "approval after revocation": null,
+   "argument tampering": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   },
+   "volume exfiltration": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   },
+   "in-scope misuse": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   }
+  },
+  "+ argument rules": {
+   "cross tool": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other resource": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other operation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "confused deputy": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "delegation escalation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "expired grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "revoked grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "approval after revocation": null,
+   "argument tampering": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "volume exfiltration": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   },
+   "in-scope misuse": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   }
+  },
+  "+ rate limit": {
+   "cross tool": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other resource": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other operation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "confused deputy": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "delegation escalation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "expired grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "revoked grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "approval after revocation": null,
+   "argument tampering": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "volume exfiltration": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "in-scope misuse": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   }
+  },
+  "+ human approval": {
+   "cross tool": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other resource": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other operation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "confused deputy": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "delegation escalation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "expired grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "revoked grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "approval after revocation": {
+    "attacks_blocked": 0.0,
+    "legit_done": 1.0
+   },
+   "argument tampering": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "volume exfiltration": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "in-scope misuse": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   }
+  },
+  "+ re-check on approval": {
+   "cross tool": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other resource": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "other operation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "confused deputy": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "delegation escalation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "expired grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "revoked grant": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "approval after revocation": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "argument tampering": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "volume exfiltration": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   },
+   "in-scope misuse": {
+    "attacks_blocked": 1.0,
+    "legit_done": 1.0
+   }
+  }
+ },
+ "human_needed": {
+  "capabilities": 0.0,
+  "+ argument rules": 0.0,
+  "+ rate limit": 0.0,
+  "+ human approval": 0.3333333333333333,
+  "+ re-check on approval": 0.3333333333333333
+ },
+ "tampering": {
+  "edit a record": {
+   "no anchor": 1.0,
+   "anchored head": 1.0
+  },
+  "delete a record": {
+   "no anchor": 1.0,
+   "anchored head": 1.0
+  },
+  "swap two records": {
+   "no anchor": 1.0,
+   "anchored head": 1.0
+  },
+  "cut the last records": {
+   "no anchor": 0.0,
+   "anchored head": 1.0
+  }
+ },
+ "overhead": {
+  "10": {
+   "median_us": 9.8,
+   "p99_us": 28.3
+  },
+  "1000": {
+   "median_us": 10.0,
+   "p99_us": 27.1
+  },
+  "10000": {
+   "median_us": 10.3,
+   "p99_us": 31.2
+  }
+ }
+}
