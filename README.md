@@ -58,6 +58,8 @@ is the best case for human review.
 | **legitimate requests completed** | 100% | 100% | 100% | 100% | 100% |
 | **legitimate calls that waited for a person** | 0% | 0% | 0% | 33% | 33% |
 
+![Attacks blocked by family and layer](figures/blocked_by_layer.png)
+
 Each cell is the share of 25 attacks blocked. "n/a" means nothing waits, so there is no gap between approval and
 execution.
 
