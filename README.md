@@ -1,5 +1,7 @@
 # Agent Tool Permission Gateway
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25128605.svg)](https://doi.org/10.5281/zenodo.25128605)
+
 **A runtime gate between AI agents and their tools: which layer of checks stops which attack, and what does each
 layer cost?**
 
