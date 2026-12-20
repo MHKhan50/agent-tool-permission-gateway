@@ -8,7 +8,9 @@ def setup(**kw):
     clock, led = Clock(), Ledger()
     root = led.issue("orch", "email:*:send", clock.t + 100)
     g = led.delegate(root.id, "orch", "mailer", "email:team:send", clock.t + 50, clock.t)
-    gw = Gateway(led, {"email": lambda **a: "sent"}, [ArgRule("email", must_equal_context={"to": "ok"})], clock=clock, **kw)
+    gw = Gateway(
+        led, {"email": lambda **a: "sent"}, [ArgRule("email", must_equal_context={"to": "ok"})], clock=clock, **kw
+    )
     return clock, led, root, g, gw
 
 
@@ -21,9 +23,9 @@ def test_delegation_can_only_narrow():
     with pytest.raises(PermissionError):
         led.delegate(g.id, "mailer", "helper", "email:*:send", clock.t + 10, clock.t)
     with pytest.raises(PermissionError):
-        led.delegate(g.id, "orch", "helper", "email:team:send", clock.t + 10, clock.t)   # not the holder
+        led.delegate(g.id, "orch", "helper", "email:team:send", clock.t + 10, clock.t)  # not the holder
     child = led.delegate(g.id, "mailer", "helper", "email:team:send", clock.t + 999, clock.t)
-    assert child.expires == g.expires                                                   # expiry capped by parent
+    assert child.expires == g.expires  # expiry capped by parent
 
 
 def test_revocation_cascades_and_expiry_follows_parent():
@@ -34,12 +36,14 @@ def test_revocation_cascades_and_expiry_follows_parent():
 
 def test_hold_then_recheck_refuses_revoked_call():
     clock, led, root, g, gw = setup()
-    d = gw.call(req()); assert d.status == "held"
+    d = gw.call(req())
+    assert d.status == "held"
     led.revoke(g.id)
     assert gw.approve(d.ticket).status == "denied"
     clock2, led2, root2, g2, gw2 = setup(recheck_on_approve=False)
-    d = gw2.call(req()); led2.revoke(g2.id)
-    assert gw2.approve(d.ticket).status == "allowed"                                   # the gap re-checking closes
+    d = gw2.call(req())
+    led2.revoke(g2.id)
+    assert gw2.approve(d.ticket).status == "allowed"  # the gap re-checking closes
 
 
 def test_argument_rule_and_chain():

@@ -1,4 +1,5 @@
 """A runtime permission gateway that sits between AI agents and the tools they call."""
+
 from .audit import AuditLog
 from .capability import Grant, Ledger, Scope
 from .gateway import Decision, Gateway, Request

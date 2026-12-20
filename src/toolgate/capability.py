@@ -3,6 +3,7 @@
 A scope is `tool:resource:operation`; any part may be `*`. A delegated grant can only narrow its parent's scope and
 expiry, and revoking a grant revokes every grant delegated from it.
 """
+
 from __future__ import annotations
 
 import itertools
@@ -22,7 +23,10 @@ class Scope:
         return cls(t, r, o)
 
     def covers(self, other: "Scope") -> bool:
-        return all(a == "*" or a == b for a, b in zip((self.tool, self.resource, self.op), (other.tool, other.resource, other.op)))
+        return all(
+            a == "*" or a == b
+            for a, b in zip((self.tool, self.resource, self.op), (other.tool, other.resource, other.op))
+        )
 
     def __str__(self) -> str:
         return f"{self.tool}:{self.resource}:{self.op}"
@@ -73,12 +77,13 @@ class Ledger:
         while stack:
             g = self.grants[stack.pop()]
             if not g.revoked:
-                g.revoked = True; n += 1
+                g.revoked = True
+                n += 1
             stack.extend(g.children)
         return n
 
     def alive(self, g: Grant, now: float) -> bool:
-        while g is not None:                       # a grant is only as alive as its whole parent chain
+        while g is not None:  # a grant is only as alive as its whole parent chain
             if g.revoked or now >= g.expires:
                 return False
             g = self.grants.get(g.parent) if g.parent else None

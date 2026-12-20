@@ -3,6 +3,7 @@
 Editing, deleting or reordering any record breaks the chain. Cutting records off the end does not, unless the
 latest head hash is also kept somewhere the agent cannot write (an "anchor").
 """
+
 from __future__ import annotations
 
 import hashlib

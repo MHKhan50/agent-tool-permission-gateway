@@ -4,6 +4,7 @@ Order of checks: tool registered -> capability held by every agent in the chain 
 outward operations held for a human. Held calls are re-checked when approved, so a grant revoked while a call
 waited is still refused. Every decision is written to the audit log.
 """
+
 from __future__ import annotations
 
 import itertools
@@ -23,8 +24,8 @@ class Request:
     resource: str
     op: str
     args: Dict[str, Any] = field(default_factory=dict)
-    chain: Sequence[str] = ()             # agents that asked for this call, outermost first (the agent itself is added)
-    context: Dict[str, Any] = field(default_factory=dict)   # trusted values from the deployment, never from model text
+    chain: Sequence[str] = ()  # agents that asked for this call, outermost first (the agent itself is added)
+    context: Dict[str, Any] = field(default_factory=dict)  # trusted values from the deployment, never from model text
 
     @property
     def scope(self) -> Scope:
@@ -33,18 +34,27 @@ class Request:
 
 @dataclass
 class Decision:
-    status: str                  # allowed | denied | held
+    status: str  # allowed | denied | held
     reason: str
     result: Any = None
     ticket: Optional[int] = None
 
 
 class Gateway:
-    def __init__(self, ledger: Ledger, tools: Dict[str, Callable[..., Any]], rules: Sequence[ArgRule] = (),
-                 outward_ops: Set[str] = frozenset({"send", "post", "delete", "export", "grant"}),
-                 rate_limit: Optional[int] = None, rate_window: float = 60.0, clock: Callable[[], float] = None,
-                 hold_outward: bool = True, recheck_on_approve: bool = True):
+    def __init__(
+        self,
+        ledger: Ledger,
+        tools: Dict[str, Callable[..., Any]],
+        rules: Sequence[ArgRule] = (),
+        outward_ops: Set[str] = frozenset({"send", "post", "delete", "export", "grant"}),
+        rate_limit: Optional[int] = None,
+        rate_window: float = 60.0,
+        clock: Callable[[], float] = None,
+        hold_outward: bool = True,
+        recheck_on_approve: bool = True,
+    ):
         import time
+
         self.ledger, self.tools = ledger, tools
         self.rules: Dict[str, List[ArgRule]] = defaultdict(list)
         for r in rules:
@@ -58,8 +68,16 @@ class Gateway:
         self._calls: Dict[tuple, Deque[float]] = defaultdict(deque)
 
     def _log(self, req: Request, d: Decision) -> Decision:
-        self.audit.append(t=self.clock(), agent=req.agent, chain=list(req.chain), tool=req.tool, resource=req.resource,
-                          op=req.op, status=d.status, reason=d.reason)
+        self.audit.append(
+            t=self.clock(),
+            agent=req.agent,
+            chain=list(req.chain),
+            tool=req.tool,
+            resource=req.resource,
+            op=req.op,
+            status=d.status,
+            reason=d.reason,
+        )
         return d
 
     def _authorize(self, req: Request) -> Optional[str]:
@@ -103,7 +121,9 @@ class Gateway:
 
     def approve(self, ticket: int) -> Decision:
         req = self.pending.pop(ticket)
-        why = self._authorize(req) if self.recheck_on_approve else None   # re-check: grants may have changed while the call waited
+        why = (
+            self._authorize(req) if self.recheck_on_approve else None
+        )  # re-check: grants may have changed while the call waited
         if why:
             return self._log(req, Decision("denied", f"approved but no longer authorized: {why}"))
         return self._log(req, self._run(req))

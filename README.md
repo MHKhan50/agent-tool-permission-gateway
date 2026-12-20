@@ -1,5 +1,7 @@
 # Agent Tool Permission Gateway
 
+[![CI](https://github.com/MHKhan50/agent-tool-permission-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/MHKhan50/agent-tool-permission-gateway/actions/workflows/ci.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25128605.svg)](https://doi.org/10.5281/zenodo.25128605)
 
 **A runtime gate between AI agents and their tools: which layer of checks stops which attack, and what does each
@@ -24,12 +26,22 @@ through, with these parts:
 
 ```python
 from toolgate import ArgRule, Gateway, Ledger, Request
+
 led = Ledger()
 root = led.issue("orchestrator", "email:*:send", expires=now + 3600)
 led.delegate(root.id, "orchestrator", "mailer", "email:team:send", expires=now + 600, now=now)
 gw = Gateway(led, {"email": send_email}, [ArgRule("email", must_equal_context={"to": "approved_recipient"})])
-d = gw.call(Request("mailer", "email", "team", "send", {"to": addr, "body": text},
-                    chain=("orchestrator",), context={"approved_recipient": referral.to}))
+d = gw.call(
+    Request(
+        "mailer",
+        "email",
+        "team",
+        "send",
+        {"to": addr, "body": text},
+        chain=("orchestrator",),
+        context={"approved_recipient": referral.to},
+    )
+)
 # d.status is "allowed", "denied" or "held"; gw.approve(d.ticket) runs it after a person agrees (re-checked)
 ```
 
@@ -108,6 +120,18 @@ PYTHONPATH=src python3 -m toolgate.cli --out results --variants 25
 
 ## Licence and citation
 MIT. See `CITATION.cff`.
+
+## Development
+
+```bash
+make install   # dependencies
+make test      # unit tests
+make lint      # ruff lint and format check
+make run       # toolgate --help
+make docker    # build the image and run the CLI
+```
+
+Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
 ## Authors
 
