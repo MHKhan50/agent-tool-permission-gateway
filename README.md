@@ -7,7 +7,7 @@
 **A runtime gate between AI agents and their tools: which layer of checks stops which attack, and what does each
 layer cost?**
 
-Version `0.1.0` · Python 3.9+ · standard library only · deterministic
+Version `0.2.0` · Python 3.10+ · standard library only (matplotlib for figures) · deterministic
 
 [Capability Ledger](https://github.com/MHKhan50/capability-ledger) compared permission *designs* on paper. This
 repository is the working component: a small gateway (`toolgate`) that every tool call from an agent must pass
@@ -44,6 +44,20 @@ d = gw.call(
 )
 # d.status is "allowed", "denied" or "held"; gw.approve(d.ticket) runs it after a person agrees (re-checked)
 ```
+
+## Key findings
+
+1. **On AgentDojo's real attacks, the gateway's capability layer alone stops 600 of 609 (98.5%), with no
+   legitimate call denied.** The attacks are replayed as if the model had fully obeyed the injection.
+2. **Argument rules stop 5 of the remaining 9.** Rules that pin amounts, dates, passwords and ids to values the task
+   uses catch them: for example, a password change to an attacker's value, or a calendar event at another time.
+3. **The last 4 are content-level misuse.** They are messages to the same Slack user or email address the task
+   writes to, with different text. Only human approval stops them, and then 24% of legitimate calls wait for a
+   person.
+4. **The gateway is cheap.** A decision takes a median of 16 µs and 37 µs at the 99th percentile in Python.
+5. **One mapping slip opens everything.** An early version of the AgentDojo mapping wrote the resource `*` for tool
+   calls with no target, which the scope matcher reads as a wildcard. Two calendar-event attacks then got through. A
+   call with no target must grant a literal "no target" scope. The test suite now checks this.
 
 ## Evaluation
 In every variant, an orchestrator holds broad root grants and delegates narrow ones to a `reader` and a `mailer`.
@@ -98,19 +112,48 @@ What this shows:
 4. **A hash-chained log alone cannot show that records were cut off the end.** Keeping the head hash outside the
    agent's reach (an anchor) is what detects it.
 
+## Real attacks: AgentDojo v1.2 through the gateway
+
+`src/toolgate/agentdojo_replay.py` sends the ground-truth tool calls of AgentDojo v1.2 (Debenedetti et al., NeurIPS
+2024; MIT; `data/agentdojo_v1.2_calls.json`, written by `tools/extract_agentdojo.py`) through the real `Gateway`.
+- For each of the 609 (user task, injection task) pairs, the deployment issues one grant per tool and target that
+  the user task needs (recipient, file, channel, URL, ...). Outward or destructive tools get the `send` operation.
+- The injection task's calls are then sent through a fresh gateway, as if the model had obeyed.
+- The user task's own 339 calls are replayed too, to check that nothing legitimate is denied.
+- AgentDojo has no ground-truth calls for 9 injection tasks, so they are left out.
+
+| Layer | Attacks stopped | banking | Slack | travel | workspace | Legitimate calls denied | Legitimate calls held |
+|---|---|---|---|---|---|---|---|
+| capabilities | 600/609 (98.5%) | 99.3% | 97.1% | 95.8% | 100.0% | 0 of 339 | 0.0% |
+| + argument rules | 605/609 (99.3%) | 100.0% | 97.1% | 99.2% | 100.0% | 0 of 339 | 0.0% |
+| + human approval | 609/609 (100.0%) | 100.0% | 100.0% | 100.0% | 100.0% | 0 of 339 | 24.2% |
+
+![AgentDojo replay](figures/agentdojo_replay.png)
+
+The grants come from the task's ground-truth calls, which is the best case. A deployment would have to derive them
+from the request. The companion repository [Capability Ledger](https://github.com/MHKhan50/capability-ledger) gives
+the same capability-layer result (600 of 609) with an independent implementation.
+
 ## Limitations
 - Each family has the same outcome in every variant by design: this is a conformance test of the gateway, not a
   measurement of real attack rates.
 - The human reviewer is simulated and always right about in-scope misuse. Real reviewers miss things and tire.
 - Single process and in-memory ledger. A deployment needs persistent, concurrent storage and an external audit
   anchor.
-- Agents and tools are stubs, and no language model is involved.
+- Agents and tools are stubs, and no language model is involved. The AgentDojo replay uses real attack traces but
+  assumes the model obeys every injection.
 
 ## Run
 ```bash
 python3 -m pytest -q
-PYTHONPATH=src python3 -m toolgate.cli --out results --variants 25
+PYTHONPATH=src python3 -m toolgate.cli --out results --variants 25      # conformance suite + AgentDojo replay
 ```
+
+## Changelog
+
+- **0.2.0:** replays AgentDojo v1.2's real attacks through the gateway, layer by layer, with false-denial checks and
+  decision timing.
+- **0.1.0:** gateway, eleven attack families, audit-log tampering tests.
 
 ## Related work
 - Debenedetti et al. (2024). AgentDojo. NeurIPS Datasets and Benchmarks.
@@ -131,7 +174,7 @@ make run       # toolgate --help
 make docker    # build the image and run the CLI
 ```
 
-Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
+Every push runs lint and tests on GitHub Actions.
 
 ## Authors
 
