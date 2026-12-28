@@ -152,7 +152,7 @@ pip install "git+https://github.com/MHKhan50/agent-tool-permission-gateway"
 ```python
 from toolgate import ArgRule, FileAuditLog, Gateway, Request, load_ledger, save_ledger, write_anchor
 
-led = load_ledger("state/ledger.json")                      # grants survive restarts
+led = load_ledger("state/ledger.json")  # grants survive restarts
 if not led.grants:
     led.issue("publisher", "meta:m2m:post", expires=end_of_day)
     save_ledger(led, "state/ledger.json")
@@ -162,9 +162,10 @@ gw = Gateway(
     {"meta": post_to_facebook},
     # what is published must be exactly what a person approved: same post, same image bytes
     [ArgRule("meta", must_equal_context={"post_id": "approved_post_id", "image_sha": "approved_image_sha"})],
-    hold_outward=False,                                     # approval already happened in the review screen
-    rate_limit=3, rate_window=86400,                        # at most three posts a day, whatever the agent does
-    audit=FileAuditLog("state/audit.jsonl"),                # every decision, hash-chained, on disk
+    hold_outward=False,  # approval already happened in the review screen
+    rate_limit=3,
+    rate_window=86400,  # at most three posts a day, whatever the agent does
+    audit=FileAuditLog("state/audit.jsonl"),  # every decision, hash-chained, on disk
 )
 d = gw.call(Request("publisher", "meta", "m2m", "post", {"post_id": pid, "image_sha": sha}, context=approval))
 write_anchor(gw.audit, "/somewhere/the/agent/cannot/write/anchor.txt")
