@@ -138,10 +138,45 @@ the same capability-layer result (600 of 609) with an independent implementation
 - Each family has the same outcome in every variant by design: this is a conformance test of the gateway, not a
   measurement of real attack rates.
 - The human reviewer is simulated and always right about in-scope misuse. Real reviewers miss things and tire.
-- Single process and in-memory ledger. A deployment needs persistent, concurrent storage and an external audit
-  anchor.
+- Single process. Since 0.3.0 the ledger and the audit log can be kept on disk (below), but there is no locking for
+  several processes writing at once.
 - Agents and tools are stubs, and no language model is involved. The AgentDojo replay uses real attack traces but
   assumes the model obeys every injection.
+
+## Use it in your own application (0.3.0)
+
+```bash
+pip install "git+https://github.com/MHKhan50/agent-tool-permission-gateway"
+```
+
+```python
+from toolgate import ArgRule, FileAuditLog, Gateway, Request, load_ledger, save_ledger, write_anchor
+
+led = load_ledger("state/ledger.json")                      # grants survive restarts
+if not led.grants:
+    led.issue("publisher", "meta:m2m:post", expires=end_of_day)
+    save_ledger(led, "state/ledger.json")
+
+gw = Gateway(
+    led,
+    {"meta": post_to_facebook},
+    # what is published must be exactly what a person approved: same post, same image bytes
+    [ArgRule("meta", must_equal_context={"post_id": "approved_post_id", "image_sha": "approved_image_sha"})],
+    hold_outward=False,                                     # approval already happened in the review screen
+    rate_limit=3, rate_window=86400,                        # at most three posts a day, whatever the agent does
+    audit=FileAuditLog("state/audit.jsonl"),                # every decision, hash-chained, on disk
+)
+d = gw.call(Request("publisher", "meta", "m2m", "post", {"post_id": pid, "image_sha": sha}, context=approval))
+write_anchor(gw.audit, "/somewhere/the/agent/cannot/write/anchor.txt")
+```
+
+Check a log at any time; the exit code is 0 only if nothing was edited, removed, reordered or cut off:
+
+```bash
+toolgate verify state/audit.jsonl --anchor /somewhere/the/agent/cannot/write/anchor.txt
+```
+
+MİMAR (the content agent) publishes to Facebook and Instagram through this gateway.
 
 ## Run
 ```bash
@@ -151,6 +186,9 @@ PYTHONPATH=src python3 -m toolgate.cli --out results --variants 25      # confor
 
 ## Changelog
 
+- **0.3.0:** for applications: ledger saved to and loaded from disk, an audit log written through to a
+  JSON-lines file and resumed on restart, anchor files, `toolgate verify`, and Python 3.9 support. The evaluation
+  and its results are unchanged.
 - **0.2.0:** replays AgentDojo v1.2's real attacks through the gateway, layer by layer, with false-denial checks and
   decision timing.
 - **0.1.0:** gateway, eleven attack families, audit-log tampering tests.

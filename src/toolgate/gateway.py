@@ -52,6 +52,7 @@ class Gateway:
         clock: Callable[[], float] = None,
         hold_outward: bool = True,
         recheck_on_approve: bool = True,
+        audit: Optional[AuditLog] = None,
     ):
         import time
 
@@ -62,7 +63,7 @@ class Gateway:
         self.outward_ops, self.rate_limit, self.rate_window = set(outward_ops), rate_limit, rate_window
         self.clock = clock or time.time
         self.hold_outward, self.recheck_on_approve = hold_outward, recheck_on_approve
-        self.audit = AuditLog()
+        self.audit = audit if audit is not None else AuditLog()  # e.g. store.FileAuditLog in an application
         self.pending: Dict[int, Request] = {}
         self._tickets = itertools.count(1)
         self._calls: Dict[tuple, Deque[float]] = defaultdict(deque)
