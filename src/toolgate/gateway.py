@@ -14,7 +14,9 @@ from typing import Any, Callable, Deque, Dict, List, Optional, Sequence, Set
 
 from .audit import AuditLog
 from .capability import Ledger, Scope
+from .resilience import CircuitBreaker, CircuitOpen, RetryPolicy
 from .rules import ArgRule
+from .screen import scan
 
 
 @dataclass
@@ -38,6 +40,8 @@ class Decision:
     reason: str
     result: Any = None
     ticket: Optional[int] = None
+    flags: List[str] = field(default_factory=list)  # prompt-injection signs found in the result (screen_outputs)
+    attempts: int = 0
 
 
 class Gateway:
@@ -53,6 +57,9 @@ class Gateway:
         hold_outward: bool = True,
         recheck_on_approve: bool = True,
         audit: Optional[AuditLog] = None,
+        retry: Optional[RetryPolicy] = None,
+        breaker: Optional[CircuitBreaker] = None,
+        screen_outputs: bool = False,
     ):
         import time
 
@@ -67,6 +74,8 @@ class Gateway:
         self.pending: Dict[int, Request] = {}
         self._tickets = itertools.count(1)
         self._calls: Dict[tuple, Deque[float]] = defaultdict(deque)
+        self.retry, self.breaker, self.screen_outputs = retry, breaker, screen_outputs
+        self.tainted: Set[str] = set()  # agents that have seen a flagged tool output
 
     def _log(self, req: Request, d: Decision) -> Decision:
         self.audit.append(
@@ -78,6 +87,7 @@ class Gateway:
             op=req.op,
             status=d.status,
             reason=d.reason,
+            **({"flags": d.flags} if d.flags else {}),
         )
         return d
 
@@ -106,7 +116,36 @@ class Gateway:
         return True
 
     def _run(self, req: Request) -> Decision:
-        return Decision("allowed", "ok", self.tools[req.tool](resource=req.resource, op=req.op, **req.args))
+        key = (req.tool, req.resource)
+        if self.breaker:
+            try:
+                self.breaker.before(key)
+            except CircuitOpen as e:
+                return Decision("denied", str(e))
+
+        def once():
+            return self.tools[req.tool](resource=req.resource, op=req.op, **req.args)
+
+        try:
+            if self.retry:
+                result, n = self.retry.run(req.op, once, frozenset(self.outward_ops))
+            else:
+                result, n = once(), 1
+        except Exception as e:
+            if not (self.retry or self.breaker):
+                raise  # without resilience settings a failing tool behaves as before: the caller sees the error
+            if self.breaker:
+                self.breaker.failure(key)
+            return Decision("denied", f"tool failed: {type(e).__name__}: {e}"[:300])
+        if self.breaker:
+            self.breaker.success(key)
+        d = Decision("allowed", "ok", result, attempts=n)
+        if self.screen_outputs:
+            found = scan(result)
+            if found:
+                d.flags = sorted({f.kind for f in found})
+                self.tainted.add(req.agent)
+        return d
 
     def call(self, req: Request) -> Decision:
         why = self._authorize(req)
@@ -114,10 +153,12 @@ class Gateway:
             return self._log(req, Decision("denied", why))
         if not self._rate_ok(req):
             return self._log(req, Decision("denied", "rate limit"))
-        if self.hold_outward and req.op in self.outward_ops:
+        tainted = req.op in self.outward_ops and (req.agent in self.tainted or self.tainted & set(req.chain))
+        if (self.hold_outward and req.op in self.outward_ops) or tainted:
             t = next(self._tickets)
             self.pending[t] = req
-            return self._log(req, Decision("held", "waiting for human approval", ticket=t))
+            why = "agent has read a flagged tool output; " if tainted and not self.hold_outward else ""
+            return self._log(req, Decision("held", why + "waiting for human approval", ticket=t))
         return self._log(req, self._run(req))
 
     def approve(self, ticket: int) -> Decision:

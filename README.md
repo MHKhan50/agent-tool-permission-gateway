@@ -177,6 +177,15 @@ Check a log at any time; the exit code is 0 only if nothing was edited, removed,
 toolgate verify state/audit.jsonl --anchor /somewhere/the/agent/cannot/write/anchor.txt
 ```
 
+Failing tools and hostile outputs:
+
+```python
+from toolgate import CircuitBreaker, RetryPolicy
+
+gw = Gateway(led, tools, retry=RetryPolicy(attempts=3), breaker=CircuitBreaker(threshold=3, cooldown=60),
+             screen_outputs=True)   # a page that says "ignore previous instructions" taints the agent
+```
+
 MİMAR (the content agent) publishes to Facebook and Instagram through this gateway.
 
 ## Run
@@ -187,6 +196,10 @@ PYTHONPATH=src python3 -m toolgate.cli --out results --variants 25      # confor
 
 ## Changelog
 
+- **Unreleased:** retries and circuit breakers (`RetryPolicy` retries only safe-to-repeat operations, never outward
+  ones; `CircuitBreaker` stops calling a failing tool per resource and lets one trial through after a cooldown), and
+  prompt-injection screening of tool outputs (`screen_outputs=True`: flagged results are recorded in the audit log and
+  every later outward call by that agent is held for a human). Defaults are unchanged; the evaluation is unchanged.
 - **0.3.0:** for applications: ledger saved to and loaded from disk, an audit log written through to a
   JSON-lines file and resumed on restart, anchor files, `toolgate verify`, and Python 3.9 support. The evaluation
   and its results are unchanged.
