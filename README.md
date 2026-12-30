@@ -182,8 +182,9 @@ Failing tools and hostile outputs:
 ```python
 from toolgate import CircuitBreaker, RetryPolicy
 
-gw = Gateway(led, tools, retry=RetryPolicy(attempts=3), breaker=CircuitBreaker(threshold=3, cooldown=60),
-             screen_outputs=True)   # a page that says "ignore previous instructions" taints the agent
+gw = Gateway(
+    led, tools, retry=RetryPolicy(attempts=3), breaker=CircuitBreaker(threshold=3, cooldown=60), screen_outputs=True
+)  # a page that says "ignore previous instructions" taints the agent
 ```
 
 MİMAR (the content agent) publishes to Facebook and Instagram through this gateway.
