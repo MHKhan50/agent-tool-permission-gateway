@@ -1,0 +1,15 @@
+# Example policy for toolgate (load with toolgate.more.load_policy).
+grants:
+  - {holder: assistant, scope: "mail:inbox:read", days: 30}
+  - {holder: assistant, scope: "mail:outbox:send", days: 30}
+  - {holder: assistant, scope: "refund:orders:pay", days: 7}
+rules:
+  - {tool: refund, allowed: {currency: [GBP]}, pattern: {order: "A\\d{6}"}}
+  - {tool: mail, max_len: {body: 5000}}
+amounts:
+  - {tool: refund, arg: amount, per_call: 50, per_day: 200}
+allowed_domains: [example.co.uk]
+outward_ops: [send, pay, delete, export, grant]
+rate_limit: 30
+hold_outward: true
+screen_outputs: true

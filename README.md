@@ -45,6 +45,34 @@ d = gw.call(
 # d.status is "allowed", "denied" or "held"; gw.approve(d.ticket) runs it after a person agrees (re-checked)
 ```
 
+## Using it in front of real agents
+
+```python
+from toolgate.more import load_policy, openai_tool_calls, guard, mcp_stdio
+
+gw = load_policy("examples/policy.yaml", tools)          # grants, rules, amount limits, allowed domains
+tool_messages = openai_tool_calls(gw, "assistant", assistant_message)   # OpenAI-style tool_calls
+safe_search = guard(gw, "assistant", "search", "web", "read")(search)    # any Python tool (LangChain, LlamaIndex)
+mcp_stdio(gw, "assistant", specs)                       # an MCP server whose every call is checked
+```
+
+```bash
+toolgate check-policy examples/policy.yaml --tools mail,refund   # mistakes before the policy is used
+toolgate report audit.jsonl --month 2027-01                     # allowed, held and refused per agent; reasons
+toolgate dashboard audit.jsonl                                  # results/gateway_dashboard.html
+toolgate alerts audit.jsonl                                     # sudden rises in refusals, flagged outputs
+```
+
+| Addition | What it does |
+|---|---|
+| Policy file | YAML or JSON; checked for bad scopes, unknown tools, `*:*:*` grants and rules that can never pass |
+| Amount limits | per call and per agent per day on a numeric argument (refunds, payments, quantities) |
+| Outgoing data | on outward operations, refuses secrets, card-like numbers, and addresses or links outside the allowed domains |
+| Masked log | arguments are written to the audit log with secrets, emails, phone numbers, NI numbers and CNICs masked |
+| Measuring | false-block rate and the gateway's own delay per call on a set of calls that should pass |
+
+A Roman Urdu guide is in [docs/urdu.md](docs/urdu.md).
+
 ## Easy start (no terminal needed)
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or clone it.
