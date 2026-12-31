@@ -50,10 +50,10 @@ d = gw.call(
 ```python
 from toolgate.more import load_policy, openai_tool_calls, guard, mcp_stdio
 
-gw = load_policy("examples/policy.yaml", tools)          # grants, rules, amount limits, allowed domains
-tool_messages = openai_tool_calls(gw, "assistant", assistant_message)   # OpenAI-style tool_calls
-safe_search = guard(gw, "assistant", "search", "web", "read")(search)    # any Python tool (LangChain, LlamaIndex)
-mcp_stdio(gw, "assistant", specs)                       # an MCP server whose every call is checked
+gw = load_policy("examples/policy.yaml", tools)  # grants, rules, amount limits, allowed domains
+tool_messages = openai_tool_calls(gw, "assistant", assistant_message)  # OpenAI-style tool_calls
+safe_search = guard(gw, "assistant", "search", "web", "read")(search)  # any Python tool (LangChain, LlamaIndex)
+mcp_stdio(gw, "assistant", specs)  # an MCP server whose every call is checked
 ```
 
 ```bash
