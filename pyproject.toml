@@ -16,6 +16,7 @@ dev = ["pytest>=7", "ruff>=0.6", "matplotlib>=3.7", "pyyaml>=6"]
 
 [project.scripts]
 toolgate = "toolgate.cli:main"
+toolgate-mcp = "toolgate.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
